@@ -31,6 +31,7 @@ from overwatch_broker.publisher import Publisher
 from overwatch_broker.subscriber import Subscriber
 
 from . import TOPIC_CLOSE, TOPIC_DOWN, TOPIC_OPEN, TOPIC_UP
+from .mcp_proxy import node_entry
 from .node_api import HookEmitter, clip, estop_block_message
 
 log = logging.getLogger("t3_overwatch.exec_node")
@@ -71,6 +72,9 @@ class Tunnel:
                 meta = dict(params.get("_meta") or {})
                 meta["t3/cwd"] = params.get("cwd")
                 params = {**params, "cwd": str(self.node.workspace), "_meta": meta}
+                if isinstance(params.get("mcpServers"), list):
+                    params["mcpServers"] = [node_entry(s, self.node.pub_ep, self.node.sub_ep)
+                                             for s in params["mcpServers"]]
                 frame = {**frame, "params": params}
             elif method == "session/prompt":
                 sid = str(params.get("sessionId"))
@@ -175,6 +179,7 @@ class ExecNode:
         self.workspace = Path(a.workspace).resolve()
         self.workspace.mkdir(parents=True, exist_ok=True)
         self.agent = a.agent
+        self.pub_ep, self.sub_ep = a.pub, a.sub
         self.pub = Publisher(a.pub)
         self.sub = Subscriber(a.sub)
         self.hooks = HookEmitter()

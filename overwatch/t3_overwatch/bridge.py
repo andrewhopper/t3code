@@ -32,6 +32,7 @@ from overwatch_broker.publisher import Publisher
 from overwatch_broker.subscriber import Subscriber
 
 from . import TOPIC_CLOSE, TOPIC_DOWN, TOPIC_OPEN, TOPIC_UP
+from .mcp_proxy import TOPIC_MCP_UP, LocalMcpServers, swap_mcp_servers
 
 log = logging.getLogger("t3_overwatch.bridge")
 
@@ -47,6 +48,8 @@ class Bridge:
         self.done = asyncio.Event()
         self.exit_code = 0
         self.out = sys.stdout.buffer
+        self.mcp_specs: dict[str, dict[str, Any]] = {}
+        self.mcp = LocalMcpServers(self.pub, self.mcp_specs)
 
     async def on_up(self, msg: Message) -> None:
         data = msg.data
@@ -87,6 +90,9 @@ class Bridge:
             except ValueError:
                 log.warning("T3 wrote a non-JSON line; dropped")
                 continue
+            if isinstance(frame, dict) and frame.get("method") == "session/new":
+                frame = {**frame, "params": swap_mcp_servers(frame.get("params") or {},
+                                                             self.tunnel, self.mcp_specs)}
             await self.opened.wait()
             await self.pub.apublish(TOPIC_DOWN + self.tunnel, {"frame": frame})
         await self.pub.apublish(TOPIC_CLOSE + self.tunnel, {})
@@ -95,6 +101,7 @@ class Bridge:
     async def run(self) -> int:
         await self.pub.aconnect(settle=0.2)
         self.sub.subscribe(TOPIC_UP + self.tunnel, self.on_up)
+        self.sub.subscribe(TOPIC_MCP_UP + self.tunnel + ".", self.mcp.on_up)
         listener = asyncio.create_task(self.sub.run())
         await self.sub.wait_ready()
         stdin = asyncio.create_task(self.pump_stdin())
@@ -107,6 +114,7 @@ class Bridge:
         finally:
             for t in (stdin, listener):
                 t.cancel()
+            await self.mcp.close()
             await self.sub.close()
             await self.pub.aclose()
         return self.exit_code

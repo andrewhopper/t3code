@@ -68,10 +68,16 @@ class Tunnel:
         method, mid, params = frame.get("method"), frame.get("id"), frame.get("params") or {}
         if method and mid is not None:
             self.pending[mid] = method
+            if os.environ.get("T3_OVERWATCH_MCP_TRACE") and method not in ("session/prompt",):
+                log.info("T3 request %s id=%r", method, mid)
             if method == "session/new":
                 meta = dict(params.get("_meta") or {})
                 meta["t3/cwd"] = params.get("cwd")
                 params = {**params, "cwd": str(self.node.workspace), "_meta": meta}
+                if os.environ.get("T3_OVERWATCH_MCP_TRACE"):
+                    log.info("session/new mcpServers: %s", json.dumps([
+                        {k: v for k, v in (m or {}).items() if k not in ("env", "headers")}
+                        for m in params.get("mcpServers") or []])[:1500])
                 if isinstance(params.get("mcpServers"), list):
                     params["mcpServers"] = [node_entry(s, self.node.pub_ep, self.node.sub_ep)
                                              for s in params["mcpServers"]]
@@ -107,7 +113,17 @@ class Tunnel:
         if method is None and mid is not None:  # a response to T3's request
             asked = self.pending.pop(mid, None)
             result = frame.get("result") or {}
-            if asked == "session/new" and result.get("sessionId"):
+            if os.environ.get("T3_OVERWATCH_MCP_TRACE") and (asked in ("initialize", None) or "error" in frame):
+                log.info("response to %s: %s", asked, json.dumps(frame)[:800])
+            if asked == "initialize":
+                # T3 then sends its MCP server as a stdio entry, which mcp_proxy carries over the
+                # bus to T3's own acp-mcp-bridge, instead of MCP-over-ACP / HTTP.
+                for caps in ((result.get("agentCapabilities") or {}).get("mcpCapabilities"),  # v1
+                             ((result.get("capabilities") or {}).get("session") or {}).get("mcp")):
+                    if isinstance(caps, dict):
+                        caps.pop("acp", None)
+                        caps.pop("http", None)
+            elif asked == "session/new" and result.get("sessionId"):
                 sid = str(result["sessionId"])
                 self.cwd[sid] = str(self.node.workspace)
                 hooks.emit("SessionStart", sid, self.cwd[sid], node=self.node.name)
@@ -195,6 +211,7 @@ class ExecNode:
                 *self.agent, cwd=self.workspace, stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE, stderr=sys.stderr,
                 env={**os.environ, "OVERWATCH_NODE": self.name},
+                limit=16 * 1024 * 1024,
             )
             t = self.tunnels[tunnel] = Tunnel(self, tunnel, proc)
             asyncio.create_task(t.pump())

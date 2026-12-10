@@ -73,7 +73,9 @@ def node_entry(entry: Any, pub: str, sub: str) -> Any:
     pkg_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     env = [{"name": "PYTHONPATH",
             "value": os.pathsep.join(p for p in (pkg_root, os.environ.get("PYTHONPATH")) if p)}]
-    return {"name": entry.get("name", "mcp"), "command": sys.executable,
+    if os.environ.get("T3_OVERWATCH_MCP_TRACE"):
+        env.append({"name": "T3_OVERWATCH_MCP_TRACE", "value": os.environ["T3_OVERWATCH_MCP_TRACE"]})
+    return {"type": "stdio", "name": entry.get("name", "mcp"), "command": sys.executable,
             "args": ["-m", "t3_overwatch.mcp_proxy", "--channel", str(entry["args"][0]),
                      "--pub", pub, "--sub", sub],
             "env": env}
@@ -106,7 +108,8 @@ class LocalMcpServers:
             proc = await asyncio.create_subprocess_exec(
                 spec["command"], *[str(a) for a in spec.get("args") or []],
                 stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-                stderr=sys.stderr, env={**os.environ, **acp_env(spec)})
+                stderr=sys.stderr, env={**os.environ, **acp_env(spec)},
+                limit=16 * 1024 * 1024)
             self.procs[channel] = proc
             asyncio.create_task(self.pump(channel, proc))
             log.info("MCP server %s started for channel %s", spec.get("name"), channel)
@@ -168,6 +171,7 @@ async def run_stub(channel: str, pub_ep: str, sub_ep: str) -> int:
         if msg.data.get("closed"):
             done.set()
         elif isinstance(msg.data.get("frame"), dict):
+            log.debug("down %s", json.dumps(msg.data["frame"])[:400])
             out.write((json.dumps(msg.data["frame"], separators=(",", ":")) + "\n").encode())
             out.flush()
 
@@ -185,6 +189,7 @@ async def run_stub(channel: str, pub_ep: str, sub_ep: str) -> int:
                 frame = json.loads(line)
             except ValueError:
                 continue
+            log.debug("up %s", line[:400])
             await pub.apublish(TOPIC_MCP_UP + channel, {"frame": frame})
         await pub.apublish(TOPIC_MCP_UP + channel, {"closed": True})
         done.set()
@@ -206,7 +211,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--pub", required=True)
     p.add_argument("--sub", required=True)
     a = p.parse_args(argv)
-    logging.basicConfig(level=logging.INFO, stream=sys.stderr,
+    trace = os.environ.get("T3_OVERWATCH_MCP_TRACE")
+    logging.basicConfig(level=logging.DEBUG if trace else logging.INFO,
+                        **({"filename": trace} if trace else {"stream": sys.stderr}),
                         format="%(asctime)s t3-mcp-stub %(levelname)s %(message)s")
     try:
         return asyncio.run(run_stub(a.channel, a.pub, a.sub))

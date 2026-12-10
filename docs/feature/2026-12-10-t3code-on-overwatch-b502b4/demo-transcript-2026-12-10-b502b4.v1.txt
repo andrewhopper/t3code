@@ -1,0 +1,12 @@
+Starting the bus, overwatchd and execution node-a under <tmp>
+
+Act 1: T3's ACP client runs one turn through the bridge
+  agent said: 'Checking where I am running. Done. This turn ran on vm in <tmp>/node-a-workspace.'
+  tool call: ['completed']  ran in node workspace: True
+  Overwatch session ow-1417-1: events=5 source t3code: True
+
+Act 2: latch node-a's e-stop, run the same turn
+  tool call: ['failed']  Overwatch denials recorded: 1
+  agent said: 'Checking where I am running. \n[Overwatch] Overwatch e-stop est_01a26215213127dedf6cf9 is latched on this node (demo: operator pulled the brake). The tool call was blocked; nothing ran.\nThe command was not allowed, so nothing ran.'
+
+PASS

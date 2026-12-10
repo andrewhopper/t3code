@@ -1,0 +1,31 @@
+# Generated imagery and its provenance (screenshots exempt).
+assets:
+  - path: docs/architecture/t3code-on-overwatch.png
+    kind: diagram
+    version: v1
+    id: b502b4
+    date: 2026-12-10
+    made_by: Claude Code (SVG written by hand, rendered with cairosvg)
+    status: llm-gen
+    copy: llm-gen
+  - path: docs/feature/2026-12-10-t3code-on-overwatch-b502b4/arch-2026-12-10-b502b4.v1.svg
+    kind: diagram
+    version: v1
+    id: b502b4
+    date: 2026-12-10
+    made_by: Claude Code
+    status: llm-gen
+    renders: [arch-2026-12-10-b502b4.v1-desktop.png, arch-2026-12-10-b502b4.v1-mobile.png]
+  - path: docs/feature/2026-12-10-t3code-on-overwatch-b502b4/logic-sequence-2026-12-10-b502b4.v1.svg
+    kind: diagram
+    version: v1
+    id: b502b4
+    date: 2026-12-10
+    made_by: Claude Code
+    status: llm-gen
+    renders:
+      [
+        logic-sequence-2026-12-10-b502b4.v1-desktop.png,
+        logic-sequence-2026-12-10-b502b4.v1-mobile.png,
+        logic-sequence-2026-12-10-b502b4.v1-mobile.svg,
+      ]

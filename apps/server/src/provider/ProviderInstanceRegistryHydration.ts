@@ -20,6 +20,7 @@ import * as Path from "effect/Path";
 import * as Stream from "effect/Stream";
 
 import * as ManagedProviders from "../policy/managedProviders.ts";
+import * as Overwatch from "./overwatch.ts";
 import * as Settings from "../serverSettings.ts";
 import * as SecretResolver from "../secrets/SecretResolver.ts";
 import { BUILT_IN_DRIVERS, type BuiltInDriversEnv } from "./builtInDrivers.ts";
@@ -182,6 +183,10 @@ export const layer: Layer.Layer<
     yield* seedDevReplayInstance().pipe(
       Effect.catchCause((cause) => Effect.logWarning("Dev replay agent unavailable", cause)),
     );
+    yield* Overwatch.seedOverwatchInstance().pipe(
+      Effect.catchCause((cause) => Effect.logWarning("Overwatch agent unavailable", cause)),
+    );
+    const overwatch = Overwatch.readOverwatchConfig(yield* HostProcess.Environment);
     // Subscribe before the seed read so saves during registry construction are queued.
     const settingsChanges = yield* serverSettings.subscribeChanges;
     const initialSettings: ServerSettings | undefined = yield* serverSettings.getSettings.pipe(
@@ -203,7 +208,8 @@ export const layer: Layer.Layer<
       drivers: BUILT_IN_DRIVERS,
       configMap: initialConfigMap,
       blockedReason: (driver) =>
-        ManagedProviders.disallowedDriverReason(serverSettings.managedPolicy, driver),
+        ManagedProviders.disallowedDriverReason(serverSettings.managedPolicy, driver) ??
+        Overwatch.overwatchBlockedReason(overwatch, driver),
     }).pipe(
       Layer.provide(ProviderOrchestrationAdapterInfrastructure.layer),
       Layer.provide(AcpRegistrySupport.layerFromHost),

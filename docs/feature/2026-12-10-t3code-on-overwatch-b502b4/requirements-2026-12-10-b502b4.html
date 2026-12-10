@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>T3 Code on Overwatch, Phase 1: requirements (b502b4)</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 860px;
+        margin: 24px auto;
+        padding: 0 16px;
+        font-size: 16px;
+        line-height: 1.5;
+        color: #111;
+      }
+      td,
+      th {
+        border: 1px solid #999;
+        padding: 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>T3 Code on Overwatch, Phase 1</h1>
+    <p>
+      v1 · b502b4 · 2026-12-10. Scope from Andrew (2026-12-10): move T3's process management onto
+      Overwatch; database, file store and FE/BE communication follow in later phases.
+    </p>
+    <h2>Functional</h2>
+    <table>
+      <tr>
+        <th>Id</th>
+        <th>Requirement</th>
+        <th>Verified by</th>
+      </tr>
+      <tr>
+        <td>F1</td>
+        <td>
+          With <code>T3_OVERWATCH_BRIDGE_CMD</code> set, the server lists an ACP provider
+          "Overwatch" whose command is the bridge, keeping user edits to that instance.
+        </td>
+        <td>overwatch.test.ts</td>
+      </tr>
+      <tr>
+        <td>F2</td>
+        <td>With <code>T3_OVERWATCH_ONLY=1</code>, every other driver is listed as unavailable.</td>
+        <td>overwatch.test.ts</td>
+      </tr>
+      <tr>
+        <td>F3</td>
+        <td>
+          A turn started by T3's ACP client runs its tool calls on the execution node, in the node's
+          workspace.
+        </td>
+        <td>demo.py act 1</td>
+      </tr>
+      <tr>
+        <td>F4</td>
+        <td>
+          The node's overwatchd records the session, prompt, tool call, result and stop with source
+          <code>t3code</code>.
+        </td>
+        <td>demo.py act 1</td>
+      </tr>
+      <tr>
+        <td>F5</td>
+        <td>
+          While the node's e-stop is latched, a tool call that asks permission is rejected on the
+          node and does not run; Overwatch records one deny verdict.
+        </td>
+        <td>demo.py act 2, test_exec_node.py</td>
+      </tr>
+      <tr>
+        <td>F6</td>
+        <td>
+          An e-stop latched between a tool call's announcement and its permission request still
+          blocks it.
+        </td>
+        <td>test_exec_node.py</td>
+      </tr>
+    </table>
+    <h2>Non-functional</h2>
+    <table>
+      <tr>
+        <th>Id</th>
+        <th>Requirement</th>
+      </tr>
+      <tr>
+        <td>N1</td>
+        <td>No change to T3 behaviour when the new env vars are unset.</td>
+      </tr>
+      <tr>
+        <td>N2</td>
+        <td>
+          Frames are relayed verbatim except <code>session/new</code> cwd and e-stop rejections.
+        </td>
+      </tr>
+      <tr>
+        <td>N3</td>
+        <td>
+          Telemetry failures never break a turn (hook emitter is best-effort, off the relay path).
+        </td>
+      </tr>
+      <tr>
+        <td>N4</td>
+        <td>One command runs the end-to-end check and exits non-zero on failure.</td>
+      </tr>
+    </table>
+    <h2>Out of scope (Phase 1)</h2>
+    <p>
+      Database, file store, WebSocket, MCP servers on remote nodes, tool calls that run without a
+      permission request, multi-host deployment.
+    </p>
+  </body>
+</html>

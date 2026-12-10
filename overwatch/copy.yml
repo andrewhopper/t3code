@@ -1,0 +1,33 @@
+# File UUID: 8e2f4a6c-1b3d-4c5e-9f7a-0d2b4c6e8f1a
+# Provenance of every user-visible string this change adds.
+# Statuses: llm-gen -> reviewed -> approved -> human-written.
+# Server-authored text stays English (docs/internals/14_i18n.md: "text authored by the server").
+feature: t3code-on-overwatch-b502b4
+date: 2026-12-10
+strings:
+  - id: provider.overwatch.displayName
+    where: apps/server/src/provider/overwatch.ts (seedOverwatchInstance)
+    surface: provider list (web, desktop, mobile)
+    text: "Overwatch"
+    status: human-written
+    source: product name
+  - id: provider.overwatch.onlyReason
+    where: apps/server/src/provider/overwatch.ts (OVERWATCH_ONLY_REASON)
+    surface: provider list, shown on other providers while T3_OVERWATCH_ONLY is on
+    text: "This server runs agents only through Overwatch, so this provider is turned off here."
+    status: llm-gen
+  - id: node.estop.blocked
+    where: overwatch/t3_overwatch/node_api.py (estop_block_message)
+    surface: agent transcript in T3, prefixed "[Overwatch]"
+    text: "Overwatch e-stop {estopId} is latched on this node ({reason}). The tool call was blocked; nothing ran."
+    status: llm-gen
+  - id: node.unreachable.blocked
+    where: overwatch/t3_overwatch/node_api.py (estop_block_message, OVERWATCH_GATE_ON_ERROR=block)
+    surface: agent transcript in T3
+    text: "Overwatch could not be reached ({error}); tool calls are blocked."
+    status: llm-gen
+  - id: mock.turn
+    where: overwatch/t3_overwatch/mock_agent.py
+    surface: demo only (scripted agent)
+    text: "Checking where I am running. / Done. This turn ran on {host} in {cwd}. / The command was not allowed, so nothing ran."
+    status: llm-gen

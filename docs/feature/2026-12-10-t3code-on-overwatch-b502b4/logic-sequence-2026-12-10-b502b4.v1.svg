@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="990" viewBox="0 0 1520 990" font-family="Helvetica, Arial, sans-serif">
+<rect width="1520" height="990" fill="#fff"/>
+<text x="24" y="34" font-size="20" font-weight="bold" fill="#111">T3 Code turn over Overwatch (Phase 1)</text>
+<text x="1496" y="34" font-size="14" fill="#444" text-anchor="end">v1 · b502b4 · 2026-12-10</text>
+<rect x="30" y="52" width="233" height="56" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="147" y="74" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">1.0 T3 server</text>
+<text x="147" y="96" font-size="13" text-anchor="middle" fill="#444">effect-acp client</text>
+<line x1="147" y1="108" x2="147" y2="960" stroke="#999" stroke-dasharray="4 4"/>
+<rect x="275" y="52" width="233" height="56" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="392" y="74" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">2.0 Bridge</text>
+<text x="392" y="96" font-size="13" text-anchor="middle" fill="#444">t3_overwatch.bridge</text>
+<line x1="392" y1="108" x2="392" y2="960" stroke="#999" stroke-dasharray="4 4"/>
+<rect x="521" y="52" width="233" height="56" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="637" y="74" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">3.0 Overwatch bus</text>
+<text x="637" y="96" font-size="13" text-anchor="middle" fill="#444">ow-broker</text>
+<line x1="637" y1="108" x2="637" y2="960" stroke="#999" stroke-dasharray="4 4"/>
+<rect x="766" y="52" width="233" height="56" fill="#fff" stroke="#111" stroke-width="3"/>
+<text x="883" y="74" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">4.0 Exec node</text>
+<text x="883" y="96" font-size="13" text-anchor="middle" fill="#444">t3_overwatch.exec_node</text>
+<line x1="883" y1="108" x2="883" y2="960" stroke="#999" stroke-dasharray="4 4"/>
+<rect x="1011" y="52" width="233" height="56" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="1128" y="74" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">5.0 ACP agent</text>
+<text x="1128" y="96" font-size="13" text-anchor="middle" fill="#444">on node-a</text>
+<line x1="1128" y1="108" x2="1128" y2="960" stroke="#999" stroke-dasharray="4 4"/>
+<rect x="1257" y="52" width="233" height="56" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="1373" y="74" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">6.0 overwatchd</text>
+<text x="1373" y="96" font-size="13" text-anchor="middle" fill="#444">node-a</text>
+<line x1="1373" y1="108" x2="1373" y2="960" stroke="#999" stroke-dasharray="4 4"/>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker></defs>
+<line x1="147" y1="160" x2="392" y2="160" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="155" y="150" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S1</tspan> spawn bridge; ACP frames on stdin</text>
+<line x1="392" y1="210" x2="637" y2="210" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="400" y="200" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S2</tspan> t3acp.open (repeat until answered)</text>
+<line x1="637" y1="260" x2="883" y2="260" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="645" y="250" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S3</tspan> open: start agent in node workspace</text>
+<line x1="883" y1="310" x2="637" y2="310" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="645" y="300" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S4</tspan> t3acp.up {opened}</text>
+<line x1="147" y1="360" x2="392" y2="360" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="155" y="350" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S5</tspan> session/new, session/prompt</text>
+<line x1="392" y1="410" x2="883" y2="410" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="400" y="400" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S6</tspan> t3acp.down.&lt;tunnel&gt; {frame}</text>
+<line x1="883" y1="460" x2="1373" y2="460" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="891" y="450" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S7</tspan> SessionStart, UserPromptSubmit</text>
+<line x1="883" y1="510" x2="1128" y2="510" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="891" y="500" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S8</tspan> frames to agent stdin (cwd = node workspace)</text>
+<line x1="1128" y1="560" x2="883" y2="560" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="891" y="550" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S9</tspan> tool_call; request_permission</text>
+<line x1="883" y1="610" x2="1373" y2="610" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="891" y="600" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S10</tspan> agentd status: e-stop latched?</text>
+<line x1="883" y1="660" x2="1373" y2="660" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="891" y="650" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S11</tspan> PreToolUse ocp_verdict allow | deny</text>
+<line x1="883" y1="710" x2="1128" y2="710" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="891" y="700" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S12</tspan> deny: reject_once to agent; nothing runs</text>
+<line x1="883" y1="760" x2="392" y2="760" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="400" y="750" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S13</tspan> allow: permission to T3 over t3acp.up</text>
+<line x1="1128" y1="810" x2="883" y2="810" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="891" y="800" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S14</tspan> tool result, end_turn</text>
+<line x1="883" y1="860" x2="1373" y2="860" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="891" y="850" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S15</tspan> PostToolUse, Stop</text>
+<line x1="883" y1="910" x2="147" y2="910" stroke="#111" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="155" y="900" font-size="16" text-anchor="start" fill="#111"><tspan font-weight="bold">S16</tspan> frames back to T3</text>
+</svg>

@@ -86,3 +86,22 @@ python -m t3_overwatch.exec_node --name node-a --workspace /srv/t3 \
 python -m unittest discover -s overwatch/tests
 cd apps/server && pnpm exec vp test run src/provider/overwatch.test.ts
 ```
+
+## Two-box setup (`deploy/`)
+
+Scripts that rebuild the proof setup: an execution node (box A) and a T3 server (box B), joined over Tailscale.
+Run each as root from a checkout of this branch. Secrets come from SSM and are never echoed.
+
+```bash
+# box A: bus, overwatchd, Claude via ACP, control API, console, bus tap
+OVERWATCH_WHEEL_URL=... VIEWER_TGZ_URL=... overwatch/deploy/node.sh
+# box B: T3 server, relaying its agent to box A
+OVERWATCH_WHEEL_URL=... NODE_IP=<box A tailnet IP> overwatch/deploy/t3.sh
+```
+
+| Box | Port   | What                                                                                      |
+| --- | ------ | ----------------------------------------------------------------------------------------- |
+| A   | 7701/2 | Overwatch bus (pub/sub)                                                                   |
+| A   | 3456   | Console; control API at `/ctl/api/v1`, token in `~ubuntu/.config/overwatch/console-token` |
+| A   | 7711   | Live raw bus traffic                                                                      |
+| B   | 3773   | T3 Code (`node src/bin.ts pair` for a sign-in link)                                       |
